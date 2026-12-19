@@ -1,9 +1,9 @@
-
-
 name: BDDPlaywright Demo
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 jobs:
   run-tests:
@@ -26,17 +26,16 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
 
-      - name: Generate BDD tests
-        run: npx bddgen
+      - name: Execute BDD tests
+        run: ENV=dev npm run test:bdd
 
-      - name: Execute Playwright tests
-        run: ENV=dev npx playwright test
-
-      - name: Upload Allure results
+      - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: allure-results
-          path: allure-results/
+          name: test-reports
+          path: |
+            reports/
+            screenshots/
           if-no-files-found: ignore
           retention-days: 7
